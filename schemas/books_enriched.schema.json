@@ -1,0 +1,615 @@
+{
+  "$defs": {
+    "EnrichedBook": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "author": {
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        },
+        "average_rating": {
+          "maximum": 5.0,
+          "minimum": 0.0,
+          "title": "Average Rating",
+          "type": "number"
+        },
+        "user_rating": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Rating"
+        },
+        "shelves": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Shelves",
+          "type": "array"
+        },
+        "date_read": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Read"
+        },
+        "date_added": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Added"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "title",
+        "author",
+        "average_rating",
+        "shelves",
+        "date_read",
+        "date_added",
+        "metadata"
+      ],
+      "title": "EnrichedBook",
+      "type": "object"
+    },
+    "GoogleBooksMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "matched": {
+          "title": "Matched",
+          "type": "boolean"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "const": "google_books",
+          "title": "Source",
+          "type": "string"
+        },
+        "google_books_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Google Books Id"
+        },
+        "title_match": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title Match"
+        },
+        "author_match": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Author Match",
+          "type": "array"
+        },
+        "isbn_10": {
+          "items": {
+            "pattern": "^[0-9]{9}[0-9X]$",
+            "type": "string"
+          },
+          "title": "Isbn 10",
+          "type": "array"
+        },
+        "isbn_13": {
+          "items": {
+            "pattern": "^[0-9]{13}$",
+            "type": "string"
+          },
+          "title": "Isbn 13",
+          "type": "array"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publisher"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "publish_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publish Year"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        }
+      },
+      "required": [
+        "matched",
+        "confidence",
+        "source",
+        "google_books_id",
+        "title_match",
+        "author_match",
+        "isbn_10",
+        "isbn_13",
+        "publisher",
+        "description",
+        "categories",
+        "publish_year",
+        "page_count"
+      ],
+      "title": "GoogleBooksMatch",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "description_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description Source"
+        },
+        "genres": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Genres",
+          "type": "array"
+        },
+        "publish_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publish Year"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publisher"
+        },
+        "isbn_10": {
+          "items": {
+            "pattern": "^[0-9]{9}[0-9X]$",
+            "type": "string"
+          },
+          "title": "Isbn 10",
+          "type": "array"
+        },
+        "isbn_13": {
+          "items": {
+            "pattern": "^[0-9]{13}$",
+            "type": "string"
+          },
+          "title": "Isbn 13",
+          "type": "array"
+        },
+        "openlibrary_work_key": {
+          "anyOf": [
+            {
+              "pattern": "^/works/[A-Za-z0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Openlibrary Work Key"
+        },
+        "openlibrary_edition_keys": {
+          "items": {
+            "pattern": "^/books/[A-Za-z0-9]+$",
+            "type": "string"
+          },
+          "title": "Openlibrary Edition Keys",
+          "type": "array"
+        },
+        "google_books_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Google Books Id"
+        },
+        "openlibrary_author_key": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Openlibrary Author Key",
+          "type": "array"
+        },
+        "openlibrary_id_google": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Openlibrary Id Google",
+          "type": "array"
+        },
+        "openlibrary_id_goodreads": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Openlibrary Id Goodreads",
+          "type": "array"
+        },
+        "source": {
+          "items": {
+            "enum": [
+              "openlibrary",
+              "google_books"
+            ],
+            "type": "string"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "match_confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Match Confidence",
+          "type": "number"
+        },
+        "openlibrary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OpenLibraryMatch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "google_books": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GoogleBooksMatch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fetched_at": {
+          "minimum": 0,
+          "title": "Fetched At",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "description",
+        "genres",
+        "publish_year",
+        "page_count",
+        "publisher",
+        "isbn_10",
+        "isbn_13",
+        "openlibrary_work_key",
+        "openlibrary_edition_keys",
+        "google_books_id",
+        "openlibrary_author_key",
+        "openlibrary_id_google",
+        "openlibrary_id_goodreads",
+        "source",
+        "match_confidence",
+        "openlibrary",
+        "google_books",
+        "fetched_at"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "OpenLibraryMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "matched": {
+          "title": "Matched",
+          "type": "boolean"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "const": "openlibrary",
+          "title": "Source",
+          "type": "string"
+        },
+        "work_key": {
+          "anyOf": [
+            {
+              "pattern": "^/works/[A-Za-z0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Work Key"
+        },
+        "edition_keys": {
+          "items": {
+            "pattern": "^/books/[A-Za-z0-9]+$",
+            "type": "string"
+          },
+          "title": "Edition Keys",
+          "type": "array"
+        },
+        "author_key": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Author Key",
+          "type": "array"
+        },
+        "id_google": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Id Google",
+          "type": "array"
+        },
+        "id_goodreads": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Id Goodreads",
+          "type": "array"
+        },
+        "title_match": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title Match"
+        },
+        "author_match": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Author Match",
+          "type": "array"
+        },
+        "isbn_10": {
+          "items": {
+            "pattern": "^[0-9]{9}[0-9X]$",
+            "type": "string"
+          },
+          "title": "Isbn 10",
+          "type": "array"
+        },
+        "isbn_13": {
+          "items": {
+            "pattern": "^[0-9]{13}$",
+            "type": "string"
+          },
+          "title": "Isbn 13",
+          "type": "array"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publisher"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "subjects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Subjects",
+          "type": "array"
+        },
+        "publish_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publish Year"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        }
+      },
+      "required": [
+        "matched",
+        "confidence",
+        "source",
+        "work_key",
+        "edition_keys",
+        "author_key",
+        "id_google",
+        "id_goodreads",
+        "title_match",
+        "author_match",
+        "isbn_10",
+        "isbn_13",
+        "publisher",
+        "description",
+        "subjects",
+        "publish_year",
+        "page_count"
+      ],
+      "title": "OpenLibraryMatch",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/EnrichedBook"
+  },
+  "title": "EnrichedBooksFile",
+  "type": "array"
+}
