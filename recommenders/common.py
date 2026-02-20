@@ -27,6 +27,16 @@ def load_json(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def read_books(books: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return only books on the 'read' shelf."""
+    return [b for b in books if "read" in (b.get("shelves") or [])]
+
+
+def to_read_books(books: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return only books on the 'to-read' shelf."""
+    return [b for b in books if "to-read" in (b.get("shelves") or [])]
+
+
 def save_json(path: str | Path, payload: Any) -> None:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)

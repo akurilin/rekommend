@@ -38,6 +38,7 @@ from recommenders.common import (
     ndcg_at_k,
     precision_at_k,
     rank_books,
+    read_books,
     recall_at_k,
     save_json,
     similarity_score,
@@ -54,8 +55,8 @@ def main() -> None:
     parser.add_argument("--metrics-out", default="data/recommenders/similarity/metrics.json", help="Metrics output path")
     args = parser.parse_args()
 
-    # Split reading history by date: oldest 80% train, newest 20% test.
-    books = load_json(args.history)
+    # Only evaluate on read-shelf books (to-read books have no ratings).
+    books = read_books(load_json(args.history))
     train, test, cutoff = temporal_split(books, test_fraction=args.test_fraction)
 
     # The test set acts as our candidate pool.

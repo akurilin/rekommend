@@ -24,15 +24,13 @@ Based on `docs/goodreads-recommender-plan.md`, the codebase is currently at:
 ### Data
 
 - `data/books.json`
-  - Parsed Goodreads read-history dataset.
+  - Parsed Goodreads book dataset (read + to-read). The `shelves` field (`["read"]` or `["to-read"]`) distinguishes read history from recommendation candidates.
 - `data/books.enriched.json`
-  - Read-history with metadata fields attached.
+  - Books with metadata fields attached (read + to-read, 502 books). Same `shelves` field for filtering.
 - `data/metadata_cache.json`
   - Metadata API cache to avoid repeated fetches.
 - `data/to_read_raw.txt`
-  - Raw pasted Goodreads "Want to Read" page text.
-- `data/to_read.json`
-  - Parsed candidate pool for recommendation (110 books).
+  - Raw pasted Goodreads "Want to Read" page text (original source).
 - `data/recommenders/popularity/`
   - Outputs from the popularity recommender (recs, metrics).
 - `data/recommenders/similarity/`
@@ -61,6 +59,8 @@ Based on `docs/goodreads-recommender-plan.md`, the codebase is currently at:
   - Generates OpenAI embeddings for all books with descriptions, caches to `data/embeddings.json`.
 - `scripts/backfill_from_goodreads_dump.py`
   - Backfills missing descriptions from the UCSD Book Graph dataset.
+- `scripts/evaluate_all.py`
+  - Runs all recommender evaluations and generates a self-contained HTML comparison dashboard.
 
 ### Recommenders
 
@@ -153,7 +153,7 @@ Run evaluations:
 .venv/bin/python recommenders/hybrid/evaluate.py
 ```
 
-Generate top-K recommendations over `to_read` candidates:
+Generate top-K recommendations over to-read candidates:
 
 ```bash
 .venv/bin/python recommenders/popularity/recommend.py
@@ -162,9 +162,17 @@ Generate top-K recommendations over `to_read` candidates:
 .venv/bin/python recommenders/hybrid/recommend.py
 ```
 
+Run all evaluations and open the comparison dashboard:
+
+```bash
+.venv/bin/python scripts/evaluate_all.py
+```
+
+This runs all 8 scripts (4 evaluators + 4 recommenders), generates a self-contained HTML dashboard at `data/recommenders/dashboard.html`, and opens it in the browser.
+
 ## Known Limitations
 
-- `to_read` is an intent/bookmark signal, not final satisfaction.
+- The to-read shelf is an intent/bookmark signal, not final satisfaction.
 - Metrics are computed on held-out historical reads, not on future outcomes from current recommendations.
 - Coverage is currently reported per run as top-K size over evaluation candidate count.
 

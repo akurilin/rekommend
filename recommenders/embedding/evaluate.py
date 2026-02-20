@@ -48,6 +48,7 @@ from recommenders.common import (
     load_json,
     ndcg_at_k,
     precision_at_k,
+    read_books,
     recall_at_k,
     save_json,
     temporal_split,
@@ -72,7 +73,8 @@ def main() -> None:
     parser.add_argument("--metrics-out", default="data/recommenders/embedding/metrics.json", help="Metrics output path")
     args = parser.parse_args()
 
-    books = load_json(args.history)
+    # Only evaluate on read-shelf books (to-read books have no ratings).
+    books = read_books(load_json(args.history))
     embeddings = load_json(args.embeddings)
     train, test, cutoff = temporal_split(books, test_fraction=args.test_fraction)
 

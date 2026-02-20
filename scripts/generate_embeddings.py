@@ -20,7 +20,7 @@ Usage:
 
     # Override inputs or cache location:
     .venv/bin/python scripts/generate_embeddings.py \
-        --inputs data/books.enriched.json data/to_read.enriched.json \
+        --inputs data/books.enriched.json \
         --cache data/embeddings.json \
         --model text-embedding-3-small
 """
@@ -74,7 +74,7 @@ def main() -> None:
     parser.add_argument(
         "--inputs",
         nargs="+",
-        default=["data/books.enriched.json", "data/to_read.enriched.json"],
+        default=["data/books.enriched.json"],
         help="Enriched book JSON files to process",
     )
     parser.add_argument("--cache", default="data/embeddings.json", help="Embedding cache file path")

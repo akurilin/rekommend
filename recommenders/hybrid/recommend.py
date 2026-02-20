@@ -35,8 +35,10 @@ from recommenders.common import (
     book_id,
     build_similarity_profile,
     load_json,
+    read_books,
     save_json,
     temporal_split,
+    to_read_books,
 )
 from recommenders.hybrid.evaluate import (
     FEATURE_NAMES,
@@ -48,8 +50,7 @@ from recommenders.hybrid.evaluate import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Hybrid ranking recommender")
-    parser.add_argument("--history", default="data/books.enriched.json", help="Path to enriched read history JSON")
-    parser.add_argument("--candidates", default="data/to_read.enriched.json", help="Path to candidate books JSON")
+    parser.add_argument("--library", default="data/books.enriched.json", help="Path to merged book library JSON")
     parser.add_argument("--embeddings", default="data/embeddings.json", help="Path to embedding cache")
     parser.add_argument("--top-k", type=int, default=25, help="Number of recommendations to output")
     parser.add_argument("--test-fraction", type=float, default=0.2, help="Temporal holdout fraction")
@@ -57,8 +58,9 @@ def main() -> None:
     parser.add_argument("--output", default="data/recommenders/hybrid/recs.json", help="Output JSON path")
     args = parser.parse_args()
 
-    history = load_json(args.history)
+    library = load_json(args.library)
     embeddings = load_json(args.embeddings)
+    history = read_books(library)
     train, _, cutoff = temporal_split(history, test_fraction=args.test_fraction)
 
     # Build user taste vector (same as embedding recommender).
@@ -83,7 +85,7 @@ def main() -> None:
     profile = build_similarity_profile(train, positive_threshold=args.positive_threshold)
 
     # Load candidates and compute normalisation stats from train + candidates.
-    candidates = load_json(args.candidates)
+    candidates = to_read_books(library)
     all_books = train + candidates
     page_min, page_max, year_min, year_max, genre_max = compute_normalization_stats(all_books)
 

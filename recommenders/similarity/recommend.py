@@ -49,16 +49,17 @@ from recommenders.common import (
     effective_date,
     load_json,
     rank_books,
+    read_books,
     save_json,
     similarity_score,
     temporal_split,
+    to_read_books,
 )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Author/genre similarity baseline recommender")
-    parser.add_argument("--history", default="data/books.enriched.json", help="Path to enriched read history JSON")
-    parser.add_argument("--candidates", default="data/to_read.json", help="Path to candidate books JSON")
+    parser.add_argument("--library", default="data/books.enriched.json", help="Path to merged book library JSON")
     parser.add_argument("--top-k", type=int, default=25, help="Number of recommendations to output")
     parser.add_argument("--test-fraction", type=float, default=0.2, help="Temporal holdout fraction")
     parser.add_argument("--positive-threshold", type=int, default=4, help="Min user rating to treat as positive")
@@ -67,12 +68,13 @@ def main() -> None:
 
     # Build a user taste profile from the training portion of reading history.
     # Only books rated >= positive_threshold contribute to the profile.
-    history = load_json(args.history)
+    library = load_json(args.library)
+    history = read_books(library)
     train, _, cutoff = temporal_split(history, test_fraction=args.test_fraction)
     profile = build_similarity_profile(train, positive_threshold=args.positive_threshold)
 
     # Score and rank the candidate books against the user profile.
-    candidates = load_json(args.candidates)
+    candidates = to_read_books(library)
     recs = rank_books(
         candidates,
         scorer=lambda b: similarity_score(b, profile),

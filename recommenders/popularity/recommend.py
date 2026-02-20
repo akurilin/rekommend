@@ -30,17 +30,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from recommenders.common import load_json, popularity_score, rank_books, save_json
+from recommenders.common import load_json, popularity_score, rank_books, save_json, to_read_books
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Popularity baseline recommender")
-    parser.add_argument("--candidates", default="data/to_read.json", help="Path to candidate books JSON")
+    parser.add_argument("--library", default="data/books.enriched.json", help="Path to merged book library JSON")
     parser.add_argument("--top-k", type=int, default=25, help="Number of recommendations to output")
     parser.add_argument("--output", default="data/recommenders/popularity/recs.json", help="Output JSON path")
     args = parser.parse_args()
 
-    candidates = load_json(args.candidates)
+    candidates = to_read_books(load_json(args.library))
     recs = rank_books(candidates, scorer=popularity_score, top_k=args.top_k)
     save_json(args.output, recs)
     print(f"Wrote {len(recs)} recommendations to {args.output}")
