@@ -7,6 +7,7 @@ It currently covers:
 - Metadata enrichment (Open Library + Google Books + UCSD Book Graph backfill)
 - Baseline recommenders (popularity, author/genre similarity)
 - Embedding-based recommender (OpenAI text-embedding-3-small)
+- Hybrid ranking recommender (logistic regression over all signals)
 - Temporal holdout evaluation with ranking metrics
 
 ## Current Project Status
@@ -16,6 +17,7 @@ Based on `docs/goodreads-recommender-plan.md`, the codebase is currently at:
 - Phase 2: implemented (enrichment + cache + schema validation)
 - Phase 3: implemented (popularity and author/genre similarity baselines + metrics)
 - Phase 4: implemented (embedding-based recommender using OpenAI text-embedding-3-small)
+- Phase 5: implemented (hybrid ranking recommender combining all signals via learned logistic regression)
 
 ## Repository Layout
 
@@ -37,6 +39,8 @@ Based on `docs/goodreads-recommender-plan.md`, the codebase is currently at:
   - Outputs from the author/genre similarity recommender (recs, metrics).
 - `data/recommenders/embedding/`
   - Outputs from the embedding recommender (recs, metrics).
+- `data/recommenders/hybrid/`
+  - Outputs from the hybrid ranking recommender (recs, metrics).
 - `data/embeddings.json`
   - Cached OpenAI embedding vectors keyed by book_id (1536 dimensions each).
 
@@ -76,6 +80,10 @@ Each recommender lives in its own subfolder with its own recommend and evaluate 
   - Embedding-based recommender. Scores candidates by cosine similarity to a user taste vector built from positively-rated book embeddings.
 - `recommenders/embedding/evaluate.py`
   - Temporal holdout evaluation for the embedding recommender.
+- `recommenders/hybrid/recommend.py`
+  - Hybrid ranking recommender. Trains a logistic regression on 7 features from all base recommenders, scores candidates with predict_proba.
+- `recommenders/hybrid/evaluate.py`
+  - Temporal holdout evaluation for the hybrid recommender.
 
 ### Docs
 
@@ -92,18 +100,20 @@ Each recommender is self-contained with its own evaluation. Shared utilities (te
 
 **Embedding:** Builds a user taste vector by averaging OpenAI text-embedding-3-small embeddings of positively-rated books (weighted by rating strength). Scores candidates by cosine similarity to this taste vector. Understands semantic content from book descriptions, so it can surface books by unfamiliar authors if the content is similar.
 
+**Hybrid:** Trains a logistic regression on 7 features extracted from all three base recommenders: embedding cosine similarity, decomposed author/genre scores, popularity, page count, publish year, and genre count. Uses `StandardScaler` + `class_weight='balanced'` to handle feature scale differences and the ~5.6:1 positive/negative class imbalance. Learns optimal signal weights from the user's actual reading behaviour instead of relying on hand-tuned blends.
+
 **Evaluation method:** Strict temporal split — oldest 80% of read history for training, newest 20% as held-out test candidates. Relevance defined as `user_rating >= 4`. Metrics: `Precision@K`, `Recall@K`, `NDCG@K`, coverage.
 
 ### Results
 
-| Metric | Popularity | Similarity | Embedding |
-|---|---|---|---|
-| NDCG@25 | 0.6817 | **0.7686** | 0.7213 |
-| Precision@25 | **0.88** | 0.84 | 0.80 |
-| Recall@25 | **0.3607** | 0.3443 | 0.3279 |
-| Hits@25 | **22** | 21 | 20 |
+| Metric | Popularity | Similarity | Embedding | Hybrid |
+|---|---|---|---|---|
+| NDCG@25 | 0.6817 | 0.7686 | 0.7856 | **0.8251** |
+| Precision@25 | **0.88** | 0.84 | 0.84 | **0.88** |
+| Recall@25 | **0.3607** | 0.3443 | 0.3443 | **0.3607** |
+| Hits@25 | **22** | 21 | 21 | **22** |
 
-The embedding model beats the popularity baseline but falls short of the similarity baseline. The main bottleneck is description coverage: only 58% of test candidates have embeddings (books without descriptions score 0). The similarity baseline can score 100% of candidates using author/genre metadata.
+The hybrid model is the top performer on NDCG@25 (0.8251), a +5.0% improvement over the embedding baseline (0.7856). It also matches the best precision and recall scores. The learned feature weights reveal that `author_score` (+3.12) is the strongest signal, followed by `embedding_cosine_sim` (+0.62) and `popularity_score` (+0.46). The 5-fold CV AUC of 0.85 confirms the model generalises well despite the small training set.
 
 ## Environment and Execution
 
@@ -140,6 +150,7 @@ Run evaluations:
 .venv/bin/python recommenders/popularity/evaluate.py
 .venv/bin/python recommenders/similarity/evaluate.py
 .venv/bin/python recommenders/embedding/evaluate.py
+.venv/bin/python recommenders/hybrid/evaluate.py
 ```
 
 Generate top-K recommendations over `to_read` candidates:
@@ -148,6 +159,7 @@ Generate top-K recommendations over `to_read` candidates:
 .venv/bin/python recommenders/popularity/recommend.py
 .venv/bin/python recommenders/similarity/recommend.py
 .venv/bin/python recommenders/embedding/recommend.py
+.venv/bin/python recommenders/hybrid/recommend.py
 ```
 
 ## Known Limitations
@@ -158,6 +170,6 @@ Generate top-K recommendations over `to_read` candidates:
 
 ## Next Steps
 
-- Improve embedding coverage (backfill remaining missing descriptions, or embed title+author+genres for books without descriptions)
-- Hybrid recommender combining embedding similarity with author/genre signals
-- Explore reranking or blending strategies across models
+- Explore non-linear models (gradient boosting) if more training data becomes available
+- Add content-based features (description TF-IDF, series detection)
+- A/B test recommendations against actual reading outcomes
