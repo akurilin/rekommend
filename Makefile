@@ -1,6 +1,9 @@
 PYTHON = .venv/bin/python
 
-.PHONY: evaluate validate embeddings setup swipe retrain
+.PHONY: evaluate validate embeddings setup swipe retrain demo
+
+## End-to-end demo: set up env, run all evaluations (sample data is checked in)
+demo: setup evaluate
 
 ## Run all evaluations and generate the comparison dashboard
 evaluate:

@@ -55,5 +55,7 @@ htmlcov/
 *.swp
 *.swo
 
-# Local project outputs (temporary for now)
-data/
+# Local project outputs — sample data is tracked, personal data is not
+data/metadata_cache.json
+data/to_read_raw.txt
+data/recommenders/
