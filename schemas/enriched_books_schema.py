@@ -110,6 +110,8 @@ class EnrichedBook(BaseModel):
     date_read: str | None
     date_added: str | None
     metadata: Metadata
+    interested: bool | None = None
+    swiped_at: str | None = None
 
 
 class EnrichedBooksFile(RootModel[list[EnrichedBook]]):

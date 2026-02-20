@@ -64,7 +64,10 @@ from recommenders.common import (
     read_books,
     recall_at_k,
     save_json,
+    swiped_books,
     temporal_split,
+    to_read_books,
+    training_label,
 )
 
 
@@ -178,9 +181,13 @@ def main() -> None:
     args = parser.parse_args()
 
     # Only evaluate on read-shelf books (to-read books have no ratings).
-    books = read_books(load_json(args.history))
+    library = load_json(args.history)
+    books = read_books(library)
     embeddings = load_json(args.embeddings)
     train, test, cutoff = temporal_split(books, test_fraction=args.test_fraction)
+
+    # Collect swiped to-read books as additional training examples.
+    swiped = swiped_books(to_read_books(library))
 
     # Build user taste vector (same as embedding recommender).
     taste_vectors = []
@@ -198,31 +205,58 @@ def main() -> None:
         taste_vectors.append(np.array(embeddings[bid]) * weight)
         taste_weights.append(weight)
 
+    # Interested-swiped books also contribute to taste vector (weight 1).
+    for book in swiped:
+        if not book.get("interested"):
+            continue
+        bid = book_id(book)
+        if bid not in embeddings:
+            continue
+        taste_vectors.append(np.array(embeddings[bid]))
+        taste_weights.append(1.0)
+
     user_taste = None
     if taste_vectors:
         user_taste = np.sum(taste_vectors, axis=0) / sum(taste_weights)
 
-    # Build similarity profile (same as similarity recommender).
-    profile = build_similarity_profile(train, positive_threshold=args.positive_threshold)
+    # Build similarity profile — inject synthetic user_rating on interested-swiped books.
+    profile_books = list(train)
+    for book in swiped:
+        if book.get("interested"):
+            synthetic = dict(book)
+            synthetic["user_rating"] = args.positive_threshold
+            profile_books.append(synthetic)
+    profile = build_similarity_profile(profile_books, positive_threshold=args.positive_threshold)
 
-    # Compute normalisation stats from all books (train + test) to keep
+    # Compute normalisation stats from all books (train + test + swiped) to keep
     # feature ranges consistent between training and scoring.
-    all_books = train + test
+    all_books = train + test + swiped
     page_min, page_max, year_min, year_max, genre_max = compute_normalization_stats(all_books)
 
-    # Build training data: only rated books from train split.
+    # Build training data: rated books from train split + swiped to-read books.
     X_train_list = []
     y_train_list = []
     for book in train:
-        rating = book.get("user_rating")
-        if rating is None:
+        label = training_label(book, positive_threshold=args.positive_threshold)
+        if label is None:
             continue
         features = extract_features(
             book, user_taste, embeddings, profile,
             page_min, page_max, year_min, year_max, genre_max,
         )
         X_train_list.append(features)
-        y_train_list.append(1 if rating >= args.positive_threshold else 0)
+        y_train_list.append(label)
+
+    for book in swiped:
+        label = training_label(book, positive_threshold=args.positive_threshold)
+        if label is None:
+            continue
+        features = extract_features(
+            book, user_taste, embeddings, profile,
+            page_min, page_max, year_min, year_max, genre_max,
+        )
+        X_train_list.append(features)
+        y_train_list.append(label)
 
     X_train = np.array(X_train_list)
     y_train = np.array(y_train_list)

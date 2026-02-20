@@ -1,6 +1,6 @@
 PYTHON = .venv/bin/python
 
-.PHONY: evaluate validate embeddings setup
+.PHONY: evaluate validate embeddings setup swipe retrain
 
 ## Run all evaluations and generate the comparison dashboard
 evaluate:
@@ -13,6 +13,14 @@ validate:
 ## Generate OpenAI embeddings (requires OPENAI_API_KEY in .env)
 embeddings:
 	$(PYTHON) scripts/generate_embeddings.py
+
+## Swipe through book recommendations interactively
+swipe:
+	$(PYTHON) scripts/swipe.py
+
+## Retrain the hybrid model (incorporates swipe data) and log snapshot
+retrain:
+	$(PYTHON) recommenders/hybrid/recommend.py
 
 ## Create the virtual environment and install dependencies
 setup:

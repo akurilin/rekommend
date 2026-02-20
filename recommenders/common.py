@@ -37,6 +37,25 @@ def to_read_books(books: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [b for b in books if "to-read" in (b.get("shelves") or [])]
 
 
+def training_label(book: dict[str, Any], positive_threshold: int = 4) -> int | None:
+    """Return 1 (positive) / 0 (negative) / None (unlabeled).
+
+    Priority: user_rating > interested swipe > unlabeled.
+    """
+    rating = book.get("user_rating")
+    if rating is not None:
+        return 1 if rating >= positive_threshold else 0
+    interested = book.get("interested")
+    if interested is not None:
+        return 1 if interested else 0
+    return None
+
+
+def swiped_books(books: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return books that have been swiped (interested is not None)."""
+    return [b for b in books if b.get("interested") is not None]
+
+
 def save_json(path: str | Path, payload: Any) -> None:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -65,12 +84,26 @@ def parse_goodreads_date(value: str | None) -> datetime | None:
         return None
 
 
+def parse_iso_date(value: str | None) -> datetime | None:
+    """Parse a YYYY-MM-DD date string (used by swiped_at)."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d")
+    except ValueError:
+        return None
+
+
 def book_id(book: dict[str, Any]) -> str:
     return f"{normalize_text(book.get('title', ''))}|{normalize_text(book.get('author', ''))}"
 
 
 def effective_date(book: dict[str, Any]) -> datetime | None:
-    return parse_goodreads_date(book.get("date_read")) or parse_goodreads_date(book.get("date_added"))
+    return (
+        parse_goodreads_date(book.get("date_read"))
+        or parse_goodreads_date(book.get("date_added"))
+        or parse_iso_date(book.get("swiped_at"))
+    )
 
 
 def genres_for(book: dict[str, Any]) -> list[str]:
